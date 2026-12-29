@@ -21,10 +21,25 @@ button{cursor:pointer;margin-top:8px}
 button.p{background:var(--acc);border-color:var(--acc);color:var(--card);font-weight:bold}
 .cena{display:flex;justify-content:space-around;align-items:flex-end;text-align:center}
 svg{width:110px;height:150px}
+.cena.anda div:first-child{animation:ida 3s ease-out both}
+.cena.anda div:last-child{animation:volta 3s ease-out both}
+.cena.anda svg{animation:passo .3s 10 alternate}
+.cena.anda::after{content:'❤️';position:absolute;left:calc(50% - 20px);top:0;font-size:40px;animation:pop .5s 3s both}
+.cena{position:relative;overflow:hidden;padding-top:30px}
+@keyframes ida{from{transform:translateX(-160%)}}
+@keyframes volta{from{transform:translateX(160%)}}
+@keyframes passo{to{transform:translateY(-8px) rotate(3deg)}}
+@keyframes pop{from{opacity:0;transform:scale(0)}}
+.capa{text-align:center;padding:60px 16px;animation:pop .6s both}
+.foto{display:block;width:100%;max-height:340px;object-fit:contain;background:#fff;padding:10px;border-radius:6px;transform:rotate(-2deg)}
+body{min-height:100vh;background:radial-gradient(2px 2px at 20px 30px,#fff,transparent) 0 0/130px 170px,radial-gradient(1.5px 1.5px at 90px 100px,#ffe9a8,transparent) 0 0/170px 130px,linear-gradient(#1c1446,#5b2a6e 45%,#c2527d 75%,#ff9e7a) fixed}
+main>h1{color:#fff}
+#som{position:fixed;right:10px;bottom:10px;width:48px;height:48px;border-radius:50%;z-index:9}
 </style>
 </head>
 <body>
 <main id="app"></main>
+<button id="som" aria-label="Ligar ou desligar a música">🔇</button>
 <script type="application/json" id="cfg">null</script>
 <script>
 const FONTE='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
@@ -80,7 +95,7 @@ function editor(){
  <label>Tipo de cabelo<select data-k="tipo">${lista(h).map(t=>`<option ${t==({curto:'pixie',cacheado:'cacheado curto'}[h.tipo]||h.tipo)?'selected':''}>${t}</option>`).join('')}</select></label></section>`).join('')}
  <section><label>Quem vai jogar e responder?<select id="quem">${c.h.map((h,i)=>`<option value="${i}" ${c.quem==i?'selected':''}>Personagem ${i+1}</option>`).join('')}</select></label></section>
  <section><label>Nome do chefão<input id="chefe" value="${e(c.chefe)}"></label><label>História<input id="hist" value="${e(c.historia)}"></label></section>
- ${c.q.map((q,i)=>`<section><h2>Pergunta ${i+1}</h2><input id="p${i}" aria-label="Pergunta" value="${e(q.p)}"><p>Marque a resposta correta.</p>${q.o.map((o,j)=>`<div class="op"><input type="radio" name="r${i}" value="${j}" ${q.c==j?'checked':''}><input id="o${i}${j}" aria-label="Opção" value="${e(o)}"></div>`).join('')}</section>`).join('')}
+ ${c.q.map((q,i)=>`<section><h2>Pergunta ${i+1}</h2><input id="p${i}" aria-label="Pergunta" value="${e(q.p)}"><label>Título da fase<input id="t${i}" value="${e(q.t||'')}" placeholder="Onde tudo começou"></label><label>Foto da lembrança<input type="file" accept="image/*" data-f="${i}"></label><p id="ok${i}">${q.foto?'Foto adicionada ✔':''}</p><label>Mini texto<input id="m${i}" maxlength="160" value="${e(q.txt||'')}"></label><p>Marque a resposta correta.</p>${q.o.map((o,j)=>`<div class="op"><input type="radio" name="r${i}" value="${j}" ${q.c==j?'checked':''}><input id="o${i}${j}" aria-label="Opção" value="${e(o)}"></div>`).join('')}</section>`).join('')}
  <section><h2>Pergunta secreta</h2><label>Escolha uma ideia<select id="ideia"><option value="">Escrever a minha</option><option>Quer namorar comigo?</option><option>Quer casar comigo?</option><option>Vamos morar juntos?</option></select></label><input id="final" aria-label="Pergunta secreta" value="${e(c.final)}"></section>
  <button id="testar">Testar o jogo</button><button class="p" id="baixar">Baixar jogo para enviar</button>`);
  const $=id=>document.getElementById(id);
@@ -95,8 +110,14 @@ function editor(){
    }s.querySelector('svg').parentNode.outerHTML=boneco(h)}
   if(ev.target.id=='ideia'&&ev.target.value)$('final').value=ev.target.value;
   c.quem=+$('quem').value;c.chefe=$('chefe').value;c.historia=$('hist').value;c.final=$('final').value;
-  c.q.forEach((q,i)=>{q.p=$('p'+i).value;q.o=q.o.map((_,j)=>$('o'+i+j).value);q.c=+document.querySelector(`[name=r${i}]:checked`).value});
+  c.q.forEach((q,i)=>{q.t=$('t'+i).value;q.txt=$('m'+i).value;q.p=$('p'+i).value;q.o=q.o.map((_,j)=>$('o'+i+j).value);q.c=+document.querySelector(`[name=r${i}]:checked`).value});
  };
+ app.querySelectorAll('[data-f]').forEach(f=>f.onchange=()=>{
+  const i=f.dataset.f,img=new Image();if(!f.files[0])return;
+  img.onload=()=>{const k=Math.min(1,600/Math.max(img.width,img.height)),v=document.createElement('canvas');v.width=img.width*k;v.height=img.height*k;v.getContext('2d').drawImage(img,0,0,v.width,v.height);c.q[i].foto=v.toDataURL('image/jpeg',.75);$('ok'+i).textContent='Foto adicionada ✔';URL.revokeObjectURL(img.src)};
+  img.onerror=()=>{$('ok'+i).textContent='Não consegui abrir essa foto. Tente uma JPG ou PNG.'};
+  img.src=URL.createObjectURL(f.files[0]);
+ });
  $('testar').onclick=inicio;
  $('baixar').onclick=()=>{
   const json=JSON.stringify(c).replace(/</g,'\\u003c');
@@ -108,8 +129,8 @@ function editor(){
 }
 function inicio(){
  app.oninput=null;
- tela(`<section><h1>Nossa Aventura</h1>${casal()}<p>${e(c.historia)}</p><p><b>${e(c.h[c.quem||0].n)}</b>, estas perguntas são para você!</p><button class="p" id="ir">Ir para o mapa</button></section>`);
- document.getElementById('ir').onclick=mapa;
+ tela(`<section><h1>${e(c.h[0].n)} &amp; ${e(c.h[1].n)}</h1>${casal().replace('"cena"','"cena anda"')}<p>${e(c.historia)}</p><p><b>${e(c.h[c.quem||0].n)}</b>, estas perguntas são para você!</p><button class="p" id="ir">Ir para o mapa</button></section>`);
+ document.getElementById('ir').onclick=()=>{if(!audio)musica(true);mapa()};
 }
 function mapa(){
  const h=c.h[c.quem||0];
@@ -139,7 +160,7 @@ function mapa(){
    return o.y<450;
   });
   desenha();
-  if(n>=10){parar();return pergunta(0)}
+  if(n>=10){parar();return fase(0)}
   requestAnimationFrame(quadro);
  }
  const arrasta=ev=>{const r=cv.getBoundingClientRect(),w=Math.min(r.width,r.height*320/420);x=limita((ev.clientX-r.left-(r.width-w)/2)*320/w);if(!vivo)desenha()};
@@ -149,12 +170,22 @@ function mapa(){
  function parar(){vivo=false;removeEventListener('keydown',tecla);removeEventListener('keyup',tecla)}
  document.getElementById('go').onclick=ev=>{ev.target.remove();vivo=true;antes=performance.now();requestAnimationFrame(quadro)};
 }
+function fase(i){
+ if(i==3)return fim();
+ const q=c.q[i];
+ tela(`<section class="capa"><h2>FASE ${i+1}</h2><h1>${e(q.t||'Nossa lembrança')}</h1><button class="p" id="ir">Continuar</button></section>`);
+ document.getElementById('ir').onclick=()=>{
+  if(!q.foto&&!q.txt)return pergunta(i);
+  tela(`<section>${/^data:image\//.test(q.foto||'')?`<img class="foto" src="${e(q.foto)}" alt="Foto de vocês">`:''}<h2>${e(q.t||'Nossa lembrança')}</h2><p>${e(q.txt||'')}</p><button class="p" id="ok">Responder</button></section>`);
+  document.getElementById('ok').onclick=()=>pergunta(i);
+ };
+}
 function pergunta(i){
  if(i==3)return fim();
  const q=c.q[i];
  tela(`<section><h2>👾 ${e(c.chefe)} ${'❤️'.repeat(3-i)}</h2>${casal()}<h2>${e(q.p)}</h2>${q.o.map((o,j)=>`<button data-j="${j}">${e(o)}</button>`).join('')}<p id="msg" aria-live="polite"></p></section>`);
  app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{
-  if(b.dataset.j==q.c)pergunta(i+1);
+  if(b.dataset.j==q.c)fase(i+1);
   else{b.disabled=true;b.textContent+=' ✗';document.getElementById('msg').textContent='Quase! Tente outra.'}
  });
 }
@@ -166,6 +197,28 @@ function fim(){
   document.getElementById('conv').onclick=()=>document.getElementById('r').textContent='Combinado. Conversem com carinho. 💬';
  };
 }
+// Cordas sintetizadas: acordes lentos e uma melodia suave
+let audio,vol,passo=0,tocando=false;
+function nota(midi,quando,dur,forca){
+ const g=audio.createGain(),f=audio.createBiquadFilter();
+ f.type='lowpass';f.frequency.value=1400;
+ g.gain.setValueAtTime(0,quando);g.gain.linearRampToValueAtTime(forca,quando+Math.min(1,dur/3));g.gain.linearRampToValueAtTime(0,quando+dur+.6);
+ f.connect(g);g.connect(vol);
+ [-7,7].forEach(d=>{const o=audio.createOscillator();o.type='sawtooth';o.frequency.value=440*2**((midi-69)/12);o.detune.value=d;o.connect(f);o.start(quando);o.stop(quando+dur+.7)});
+}
+function compasso(){
+ if(!tocando||audio.state!='running')return;
+ const [ac,mel]=[[[48,55,64],[76,79,77,76]],[[45,52,60],[72,76,74,72]],[[41,57,60],[69,72,76,77]],[[43,55,59],[74,79,74,71]]][passo++%4],t=audio.currentTime+.05;
+ ac.forEach(n=>nota(n,t,3.8,.05));mel.forEach((n,i)=>nota(n,t+i,1,.035));
+}
+const botao=document.getElementById('som');
+function musica(liga){
+ const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+ if(!audio){audio=new A();vol=audio.createGain();vol.connect(audio.destination);setInterval(compasso,4000)}
+ tocando=liga;vol.gain.value=liga?1:0;botao.textContent=liga?'🎵':'🔇';
+ if(liga)audio.resume().then(compasso);
+}
+botao.onclick=()=>musica(!tocando);
 salvo?inicio():editor();
 </script>
 </body>
