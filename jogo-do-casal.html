@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nossa Aventura</title>
+<style>
+:root{--bg:#dff1ee;--card:#fff;--ink:#24304a;--acc:#c2346b;--line:#9bc4be}
+@media(prefers-color-scheme:dark){:root{--bg:#172033;--card:#222e47;--ink:#eef3ff;--acc:#ff7aa8;--line:#47597d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Trebuchet MS",sans-serif}
+main{max-width:560px;margin:auto;padding:16px}
+section{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h1,h2{margin:4px 0 12px;line-height:1.2}
+label{display:block;margin:8px 0}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px;width:100%}
+input[type=color]{height:44px;padding:3px}
+input[type=radio]{width:auto}
+.op{display:flex;gap:8px;align-items:center;margin:6px 0}
+button{cursor:pointer;margin-top:8px}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--card);font-weight:bold}
+.cena{display:flex;justify-content:space-around;align-items:flex-end;text-align:center}
+svg{width:110px;height:150px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="application/json" id="cfg">null</script>
+<script>
+const FONTE='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const app=document.getElementById('app');
+const salvo=JSON.parse(document.getElementById('cfg').textContent);
+let c=salvo||{
+ h:[{n:'Ana',cabelo:'#4a2c1a',roupa:'#3d6fd1',tipo:'pixie'},{n:'Bia',cabelo:'#b5542a',roupa:'#c2346b',tipo:'longo'}],
+ chefe:'Senhor Ciúme',
+ historia:'Numa noite tranquila, o chefão apareceu e roubou as memórias do casal. Só quem conhece bem essa história pode recuperá-las.',
+ q:[0,1,2].map(i=>({p:['Onde foi o nosso primeiro encontro?','Qual é a minha comida favorita?','O que eu mais amo em você?'][i],o:[['Cinema','Praia','Restaurante'],['Pizza','Sushi','Churrasco'],['Seu sorriso','Seu abraço','Seu humor']][i],c:0})),
+ final:'Quer namorar comigo?'
+};
+const e=s=>String(s).replace(/[&<>"]/g,x=>'&#'+x.charCodeAt(0)+';');
+const CORTES=['pixie','curto com franja','chanel','cacheado curto','longo','cacheado longo','rabo de cavalo','coque'];
+const CORTES_M=['social','topete','raspado','careca','moicano','afro','cacheado curto','longo','coque'];
+const lista=h=>h.estilo=='masculino'?CORTES_M:CORTES;
+function desenho(h){
+ const tipo={curto:'pixie',cacheado:'cacheado curto'}[h.tipo]||h.tipo;
+ const bolas=l=>l.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13"/>`).join('');
+ const cachos=[[30,40],[36,25],[50,18],[65,19],[77,28],[81,42]];
+ const franja='<path d="M27 46Q24 17 55 17T83 46Q70 27 55 30Q45 43 27 46Z"/>';
+ const [tras,frente]={
+  'pixie':['','<path d="M26 58Q17 15 55 15Q92 15 85 52L79 40Q70 27 63 27Q52 45 31 44Z"/>'],
+  'curto com franja':['<path d="M24 62Q14 14 55 14T86 62Z"/>','<path d="M28 42Q30 18 55 19T82 42Z"/>'],
+  'chanel':['<path d="M21 74Q12 13 55 13T89 74Q76 82 72 66H38Q34 82 21 74Z"/>',franja],
+  'cacheado curto':[bolas([[27,55],[83,55]]),bolas(cachos)],
+  'cacheado longo':[bolas([[24,55],[86,55],[22,73],[88,73],[30,88],[80,88]]),bolas(cachos)],
+  'longo':['<path d="M22 100Q12 12 55 12T88 100Z"/>',franja],
+  'rabo de cavalo':['<path d="M75 28Q112 30 94 95Q84 70 76 55Z"/>',franja],
+  'coque':['<circle cx="55" cy="13" r="13"/>',franja],
+  'social':['','<path d="M26 48Q20 16 55 17T84 48L77 33Q55 27 40 34Q30 37 26 48Z"/>'],
+  'topete':['','<path d="M27 47Q22 25 38 22Q45 0 82 14Q70 17 72 22Q86 27 83 47L76 33Q50 30 33 35Z"/>'],
+  'raspado':['','<path d="M27 45Q27 19 55 19T83 45Q75 29 55 29T27 45Z" opacity=".55"/>'],
+  'careca':['',''],
+  'moicano':['','<path d="M47 33L43 10L51 16L55 2L59 16L67 10L63 33Z"/>'],
+  'afro':['<circle cx="55" cy="38" r="37"/>','<path d="M28 42Q28 16 55 17T82 42Q68 28 55 31T28 42Z"/>']
+ }[tipo];
+ const k=h.cabelo;
+ return `<path d="M25 150Q25 75 55 75T85 150Z" fill="${h.roupa}"/><g fill="${k}">${tras}</g><circle cx="55" cy="48" r="28" fill="${h.pele||'#f0c09a'}"/><g fill="${k}">${frente}</g><circle cx="45" cy="50" r="3"/><circle cx="65" cy="50" r="3"/><path d="${h.estilo=='masculino'?'':'M40 47l4 1M70 47l-4 1'}M45 62q10 8 20 0" fill="none" stroke="#000" stroke-width="2"/>${h.brinco=='não'?'':'<g fill="#ffd23f"><circle cx="27" cy="60" r="4"/><circle cx="83" cy="60" r="4"/></g>'}`;
+}
+const boneco=h=>`<div><svg viewBox="0 0 110 150">${desenho(h)}</svg><br><b>${e(h.n)}</b></div>`;
+const casal=()=>`<div class="cena">${c.h.map(boneco).join('')}</div>`;
+function tela(html){app.innerHTML=html;scrollTo(0,0)}
+function editor(){
+ tela(`<h1>Monte o seu jogo</h1>
+ ${c.h.map((h,i)=>`<section data-h="${i}"><h2>Personagem ${i+1}</h2>${boneco(h)}
+ <label>Nome<input data-k="n" value="${e(h.n)}"></label>
+ <label>Estilo<select data-k="estilo">${['feminino','masculino'].map(t=>`<option ${t==h.estilo?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label>Cor da pele<select data-k="pele">${[['#fde0c8','muito clara'],['#f0c09a','clara'],['#d99a6c','média'],['#b9774a','morena'],['#8d5534','negra'],['#5c3521','negra retinta']].map(([v,t])=>`<option value="${v}" ${v==(h.pele||'#f0c09a')?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label>Brincos<select data-k="brinco">${['sim','não'].map(t=>`<option ${t==h.brinco?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label>Cor do cabelo<input type="color" data-k="cabelo" value="${h.cabelo}"></label>
+ <label>Cor da roupa<input type="color" data-k="roupa" value="${h.roupa}"></label>
+ <label>Tipo de cabelo<select data-k="tipo">${lista(h).map(t=>`<option ${t==({curto:'pixie',cacheado:'cacheado curto'}[h.tipo]||h.tipo)?'selected':''}>${t}</option>`).join('')}</select></label></section>`).join('')}
+ <section><label>Quem vai jogar e responder?<select id="quem">${c.h.map((h,i)=>`<option value="${i}" ${c.quem==i?'selected':''}>Personagem ${i+1}</option>`).join('')}</select></label></section>
+ <section><label>Nome do chefão<input id="chefe" value="${e(c.chefe)}"></label><label>História<input id="hist" value="${e(c.historia)}"></label></section>
+ ${c.q.map((q,i)=>`<section><h2>Pergunta ${i+1}</h2><input id="p${i}" aria-label="Pergunta" value="${e(q.p)}"><p>Marque a resposta correta.</p>${q.o.map((o,j)=>`<div class="op"><input type="radio" name="r${i}" value="${j}" ${q.c==j?'checked':''}><input id="o${i}${j}" aria-label="Opção" value="${e(o)}"></div>`).join('')}</section>`).join('')}
+ <section><h2>Pergunta secreta</h2><label>Escolha uma ideia<select id="ideia"><option value="">Escrever a minha</option><option>Quer namorar comigo?</option><option>Quer casar comigo?</option><option>Vamos morar juntos?</option></select></label><input id="final" aria-label="Pergunta secreta" value="${e(c.final)}"></section>
+ <button id="testar">Testar o jogo</button><button class="p" id="baixar">Baixar jogo para enviar</button>`);
+ const $=id=>document.getElementById(id);
+ app.oninput=ev=>{
+  const s=ev.target.closest('[data-h]');
+  if(s&&ev.target.dataset.k){const h=c.h[s.dataset.h];h[ev.target.dataset.k]=ev.target.value;
+   if(ev.target.dataset.k=='estilo'){
+    const m=h.estilo=='masculino',corte=s.querySelector('[data-k=tipo]');
+    h.tipo=lista(h)[0];h.brinco=m?'não':'sim';
+    corte.innerHTML=lista(h).map(t=>`<option>${t}</option>`).join('');
+    s.querySelector('[data-k=brinco]').value=h.brinco;
+   }s.querySelector('svg').parentNode.outerHTML=boneco(h)}
+  if(ev.target.id=='ideia'&&ev.target.value)$('final').value=ev.target.value;
+  c.quem=+$('quem').value;c.chefe=$('chefe').value;c.historia=$('hist').value;c.final=$('final').value;
+  c.q.forEach((q,i)=>{q.p=$('p'+i).value;q.o=q.o.map((_,j)=>$('o'+i+j).value);q.c=+document.querySelector(`[name=r${i}]:checked`).value});
+ };
+ $('testar').onclick=inicio;
+ $('baixar').onclick=()=>{
+  const json=JSON.stringify(c).replace(/</g,'\\u003c');
+  const html=FONTE.replace(/(id="cfg">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+  const l=document.createElement('a');
+  l.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  l.download='nossa-aventura.html';l.click();
+ };
+}
+function inicio(){
+ app.oninput=null;
+ tela(`<section><h1>Nossa Aventura</h1>${casal()}<p>${e(c.historia)}</p><p><b>${e(c.h[c.quem||0].n)}</b>, estas perguntas são para você!</p><button class="p" id="ir">Ir para o mapa</button></section>`);
+ document.getElementById('ir').onclick=mapa;
+}
+function mapa(){
+ const h=c.h[c.quem||0];
+ tela(`<section style="padding:8px"><h2>${e(h.n)}, pegue 10 corações</h2><p id="placar" aria-live="polite">Arraste o dedo para os lados. Desvie das pedras!</p><canvas width="320" height="420" style="width:100%;max-height:65vh;object-fit:contain;touch-action:none;background:#bfe4f5;border-radius:12px"></canvas><button class="p" id="go">Começar</button></section>`);
+ const cv=app.querySelector('canvas'),g=cv.getContext('2d'),img=new Image();
+ let x=160,n=0,itens=[],t=0,antes=0,espera=0,vivo=false,dir=0;
+ const desenha=()=>{
+  g.clearRect(0,0,320,420);g.font='30px sans-serif';g.textAlign='center';
+  itens.forEach(o=>g.fillText(o.c?'❤️':'🪨',o.x,o.y));
+  g.drawImage(img,x-33,330,66,90);
+ };
+ img.onload=desenha;
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="110" height="150">${desenho(h)}</svg>`);
+ const limita=v=>Math.max(30,Math.min(290,v));
+ function quadro(agora){
+  if(!vivo||!cv.isConnected)return parar();
+  const d=Math.min(.05,(agora-antes)/1000||0);antes=agora;
+  x=limita(x+dir*260*d);t+=d;
+  if(t>espera){t=0;espera=.6;itens.push({x:30+Math.random()*260,y:0,c:Math.random()<.6})}
+  itens=itens.filter(o=>{
+   o.y+=170*d;
+   if(o.y>345&&o.y<410&&Math.abs(o.x-x)<35){
+    n=o.c?n+1:Math.max(0,n-1);
+    document.getElementById('placar').textContent=(o.c?'Boa! ':'Ai, uma pedra! ')+'Corações: '+n+' de 10';
+    return false;
+   }
+   return o.y<450;
+  });
+  desenha();
+  if(n>=10){parar();return pergunta(0)}
+  requestAnimationFrame(quadro);
+ }
+ const arrasta=ev=>{const r=cv.getBoundingClientRect(),w=Math.min(r.width,r.height*320/420);x=limita((ev.clientX-r.left-(r.width-w)/2)*320/w);if(!vivo)desenha()};
+ cv.onpointerdown=cv.onpointermove=arrasta;
+ const tecla=ev=>{const v={ArrowLeft:-1,ArrowRight:1}[ev.key];if(v){ev.preventDefault();dir=ev.type=='keydown'?v:0}};
+ addEventListener('keydown',tecla);addEventListener('keyup',tecla);
+ function parar(){vivo=false;removeEventListener('keydown',tecla);removeEventListener('keyup',tecla)}
+ document.getElementById('go').onclick=ev=>{ev.target.remove();vivo=true;antes=performance.now();requestAnimationFrame(quadro)};
+}
+function pergunta(i){
+ if(i==3)return fim();
+ const q=c.q[i];
+ tela(`<section><h2>👾 ${e(c.chefe)} ${'❤️'.repeat(3-i)}</h2>${casal()}<h2>${e(q.p)}</h2>${q.o.map((o,j)=>`<button data-j="${j}">${e(o)}</button>`).join('')}<p id="msg" aria-live="polite"></p></section>`);
+ app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.j==q.c)pergunta(i+1);
+  else{b.disabled=true;b.textContent+=' ✗';document.getElementById('msg').textContent='Quase! Tente outra.'}
+ });
+}
+function fim(){
+ tela(`<section><h1>${e(c.chefe)} foi derrotado!</h1>${casal()}<p>Falta só a pergunta secreta…</p><button class="p" id="abrir">Abrir</button></section>`);
+ document.getElementById('abrir').onclick=()=>{
+  tela(`<section><h1>💌 ${e(c.final)}</h1>${casal()}<button class="p" id="sim">Sim!</button><button id="conv">Quero conversar sobre isso</button><h2 id="r" aria-live="polite"></h2></section>`);
+  document.getElementById('sim').onclick=()=>document.getElementById('r').textContent='💖💍 Começa um novo capítulo! 💖';
+  document.getElementById('conv').onclick=()=>document.getElementById('r').textContent='Combinado. Conversem com carinho. 💬';
+ };
+}
+salvo?inicio():editor();
+</script>
+</body>
+</html>
